@@ -1,0 +1,15 @@
+# Only the server's code goes into the image; the Dockerfile copies it explicitly.
+# These are excluded from the build context so they are never sent to the builder.
+.git
+.venv
+.smoke
+.pytest_cache
+.ruff_cache
+**/__pycache__
+*.egg-info
+docs
+tests
+scripts
+CLAUDE.md
+.env*
+.DS_Store
