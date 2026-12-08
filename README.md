@@ -21,7 +21,7 @@ The unusual part is **who runs the GPU**. Each visitor pastes their own Modal AP
 - [x] **Phase 1:** vLLM on a Modal GPU, launched and tested from the command line
 - [x] **Phase 2:** the store and the API server (sessions, streaming chat with tools, metrics, idle stop)
 - [x] **Phase 3:** Docker: the API server runs from its image, tested end to end on a real GPU
-- [ ] **Phase 4:** deployment on Railway
+- [ ] **Phase 4:** deployment on Railway (in progress)
 - [ ] **Phase 5:** the web interface
 
 ## Features
@@ -268,6 +268,24 @@ docker run --rm -p 8000:8000 -e COOKIE_SECURE=false shopnest
 The API test and the curl commands above work against it unchanged. The image holds only the server's code (`inference/`, `shop/`, `api/`) and its pinned dependencies on Python 3.12, runs as an unprivileged user, and listens on the port given in `PORT` (8000 by default). Stopping the container stops every GPU it started.
 
 **Other commands:** `python -m inference.image` builds the GPU image without starting a GPU, and `modal volume delete vllm-modal-chat-cache` removes the cached weights from your Modal account.
+
+## Deployment
+
+The API server runs on [Railway](https://railway.com), built from the Dockerfile. Railway has deprecated its configuration file (`railway.json`) for new services, so the settings below are made in the dashboard.
+
+1. **New Project → Deploy from GitHub repo**, and pick this repository. Railway builds the Dockerfile and tells the server its port through `PORT`.
+2. In the service's **Settings**:
+   - **Healthcheck path:** `/healthz`.
+   - **Draining time** (between the stop signal and the kill): **30 s**. Railway's default is 0 s, which would kill the server before it can stop the visitors' GPUs on a redeploy.
+   - **Serverless (app sleeping): off.** Sessions live in the server's memory, so it must not be put to sleep.
+   - **Restart policy:** On Failure (the default).
+3. **Networking → Generate Domain** gives the public HTTPS address.
+
+No environment variables are needed: the defaults are the production values, and the server holds no secrets of its own. Every push to `main` redeploys it. To check a deployment end to end on a real GPU:
+
+```bash
+python -m scripts.api_test --url https://<your-app>.up.railway.app --use-modal-profile
+```
 
 ## API
 

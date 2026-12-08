@@ -79,12 +79,12 @@ class SessionStore:
     def touch(self, session: Session) -> None:
         session.last_active = time.monotonic()
 
-    def stop(self, session: Session, message: str = "Stopped") -> None:
+    def stop(self, session: Session, message: str = "Stopped", wait: bool = True) -> None:
         if session.state not in ACTIVE:
             return
         session.state, session.message, session.last_active = "stopped", message, time.monotonic()
         if session.server is not None:               # None while still launching: _launch stops it
-            stop(session.server)
+            stop(session.server, wait=wait)
 
     def reap(self) -> None:
         """Stop idle GPUs, and forget sessions that ended long ago."""
@@ -99,5 +99,9 @@ class SessionStore:
                     self._sessions.pop(session.id, None)
 
     def stop_all(self) -> None:
-        for session in list(self._sessions.values()):
-            self.stop(session, "Stopped because the site restarted")
+        """On shutdown: only send each stop request, without waiting, because the host gives
+        the server only seconds before killing it. Modal's lifetime limit is the backstop."""
+        active = [s for s in self._sessions.values() if s.state in ACTIVE]
+        log.info("Shutting down: stopping %d GPU(s)", len(active))
+        for session in active:
+            self.stop(session, "Stopped because the site restarted", wait=False)

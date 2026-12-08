@@ -24,6 +24,8 @@ from inference.config import ADAPTERS, BASE_MODEL_NAME
 MODELS = [BASE_MODEL_NAME, *ADAPTERS]
 COOKIE = "session"
 REAP_EVERY_S = 30
+# Ask proxies (such as the hosting platform's) to pass the stream through as it comes, not buffer it.
+NO_BUFFERING = {"Cache-Control": "no-cache", "X-Accel-Buffering": "no"}
 store = SessionStore()
 
 
@@ -135,7 +137,8 @@ async def chat(body: ChatRequest, request: Request) -> StreamingResponse:
         raise HTTPException(422, "The last message must be from the user.")
     store.touch(session)
     conversation = [m.model_dump() for m in body.messages]
-    return StreamingResponse(stream_reply(session, body.model, conversation), media_type="text/event-stream")
+    return StreamingResponse(stream_reply(session, body.model, conversation), media_type="text/event-stream",
+                             headers=NO_BUFFERING)
 
 
 async def stream_reply(session: Session, model: str, conversation: list[dict]):

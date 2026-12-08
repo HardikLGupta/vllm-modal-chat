@@ -37,6 +37,9 @@ class FakeLLM:
                 yield chunk
         return stream()
 
+    async def close(self):
+        pass
+
 
 def run(llm, model, conversation):
     async def collect():

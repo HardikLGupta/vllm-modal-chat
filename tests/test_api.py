@@ -1,11 +1,14 @@
 """The API routes, with FastAPI's test client and a fake Modal."""
 
+import json
+
 import pytest
 from fastapi.testclient import TestClient
 
 from api import main, settings
 from api.sessions import SessionStore
-from tests.conftest import TOKEN_ID, TOKEN_SECRET
+from tests.conftest import TOKEN_ID, TOKEN_SECRET, wait_until
+from tests.test_chat import FakeLLM, text, usage
 
 START = {"token_id": TOKEN_ID, "token_secret": TOKEN_SECRET, "gpu": "T4"}
 
@@ -40,3 +43,15 @@ def test_start_status_and_stop(client, fake_modal, monkeypatch):
     assert client.post("/api/session", json=START).status_code == 202
     assert client.get("/api/session").json()["state"] in ("starting", "ready")
     assert client.delete("/api/session").json()["state"] == "stopped"
+
+
+def test_chat_streams_events_without_buffering(client, fake_modal, monkeypatch):
+    monkeypatch.setattr(settings, "COOKIE_SECURE", False)
+    monkeypatch.setattr(main, "AsyncOpenAI", lambda **options: FakeLLM([text("Hello"), usage(1)]))
+    client.post("/api/session", json=START)
+    wait_until(lambda: client.get("/api/session").json()["state"] == "ready")
+    with client.stream("POST", "/api/chat", json={"messages": [{"role": "user", "content": "hi"}]}) as response:
+        assert response.headers["content-type"].startswith("text/event-stream")
+        assert response.headers["x-accel-buffering"] == "no" and response.headers["cache-control"] == "no-cache"
+        events = [json.loads(line[6:]) for line in response.iter_lines() if line.startswith("data: ")]
+    assert [e["type"] for e in events] == ["text", "metrics", "done"]

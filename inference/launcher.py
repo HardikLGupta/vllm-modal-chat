@@ -106,7 +106,9 @@ def wait_until_ready(server: GpuServer, timeout_s: float = 1200) -> None:
     raise LaunchError(f"vLLM not ready after {timeout_s:.0f} s. End of its log:\n{server.log.tail()}")
 
 
-def stop(server: GpuServer) -> None:
-    """Stop the GPU; billing stops with it."""
-    server.sandbox.terminate(wait=True)
-    server.log.thread.join(timeout=10)   # let the log stream end before the Modal client closes
+def stop(server: GpuServer, wait: bool = True) -> None:
+    """Stop the GPU; billing stops with it. With wait=False it only sends the stop request,
+    for a shutdown that must finish within seconds."""
+    server.sandbox.terminate(wait=wait)
+    if wait:
+        server.log.thread.join(timeout=10)   # let the log stream end before the Modal client closes

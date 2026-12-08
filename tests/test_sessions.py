@@ -1,21 +1,13 @@
 """Sessions: isolation, the idle stop, stopping during startup, and that no session keeps the token."""
 
 import threading
-import time
 from types import SimpleNamespace as NS
 
 import pytest
 
 from api import sessions, settings
 from api.sessions import SessionStore
-from tests.conftest import TOKEN_ID, TOKEN_SECRET
-
-
-def wait_until(condition) -> None:
-    deadline = time.monotonic() + 5
-    while not condition() and time.monotonic() < deadline:
-        time.sleep(0.01)
-    assert condition()
+from tests.conftest import TOKEN_ID, TOKEN_SECRET, wait_until
 
 
 def test_each_visitor_gets_an_isolated_session(fake_modal):
@@ -63,6 +55,16 @@ def test_failed_start_is_reported(fake_modal, monkeypatch):
     session = SessionStore().start(TOKEN_ID, TOKEN_SECRET, "T4")
     wait_until(lambda: session.state == "failed")
     assert "no T4 available" in session.message
+
+
+def test_shutdown_sends_every_stop_without_waiting(fake_modal, monkeypatch):
+    waits = []
+    monkeypatch.setattr(sessions, "stop", lambda server, wait=True: waits.append(wait))
+    store = SessionStore()
+    started = [store.start(TOKEN_ID, TOKEN_SECRET, "T4") for _ in range(2)]
+    wait_until(lambda: all(s.state == "ready" for s in started))
+    store.stop_all()
+    assert waits == [False, False] and all(s.state == "stopped" for s in started)
 
 
 def test_session_limit(fake_modal, monkeypatch):
