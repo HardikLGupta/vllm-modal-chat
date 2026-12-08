@@ -91,9 +91,14 @@ def current_session(request: Request) -> Session | None:
     return store.get(request.cookies.get(COOKIE))
 
 
-@app.api_route("/healthz", methods=["GET", "HEAD"])    # uptime checkers (and the README badge) send HEAD
+@app.get("/healthz")
 async def healthz() -> dict:
     return {"status": "ok"}
+
+
+@app.head("/healthz", include_in_schema=False)    # uptime checkers (and the README badge) send HEAD
+async def healthz_head() -> None:
+    return None
 
 
 @app.post("/api/session", status_code=202)
