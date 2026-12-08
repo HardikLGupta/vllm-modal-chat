@@ -91,7 +91,7 @@ def current_session(request: Request) -> Session | None:
     return store.get(request.cookies.get(COOKIE))
 
 
-@app.get("/healthz")
+@app.api_route("/healthz", methods=["GET", "HEAD"])    # uptime checkers (and the README badge) send HEAD
 async def healthz() -> dict:
     return {"status": "ok"}
 

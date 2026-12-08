@@ -22,6 +22,7 @@ def client(monkeypatch):
 
 def test_health_and_no_session_yet(client):
     assert client.get("/healthz").json() == {"status": "ok"}
+    assert client.head("/healthz").status_code == 200           # uptime checkers use HEAD
     assert client.get("/api/session").json()["state"] == "none"
     assert client.post("/api/chat", json={"messages": [{"role": "user", "content": "hi"}]}).status_code == 409
 

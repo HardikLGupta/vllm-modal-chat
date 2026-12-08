@@ -9,6 +9,7 @@
 [![FastAPI](https://img.shields.io/badge/FastAPI-0.165-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com)
 [![Tests: pytest](https://img.shields.io/badge/tests-pytest-0A9EDC?logo=pytest&logoColor=white)](tests/)
 [![Ruff](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/astral-sh/ruff/main/assets/badge/v2.json)](https://github.com/astral-sh/ruff)
+[![Live API](https://img.shields.io/website?url=https%3A%2F%2Fvllm-modal-chat-production.up.railway.app%2Fhealthz&label=live%20API)](https://vllm-modal-chat-production.up.railway.app/docs)
 [![License: MIT](https://img.shields.io/github/license/HardikLGupta/vllm-modal-chat)](LICENSE)
 [![Last commit](https://img.shields.io/github/last-commit/HardikLGupta/vllm-modal-chat)](https://github.com/HardikLGupta/vllm-modal-chat/commits/main)
 
@@ -21,7 +22,7 @@ The unusual part is **who runs the GPU**. Each visitor pastes their own Modal AP
 - [x] **Phase 1:** vLLM on a Modal GPU, launched and tested from the command line
 - [x] **Phase 2:** the store and the API server (sessions, streaming chat with tools, metrics, idle stop)
 - [x] **Phase 3:** Docker: the API server runs from its image, tested end to end on a real GPU
-- [ ] **Phase 4:** deployment on Railway (in progress)
+- [x] **Phase 4:** deployed on Railway at [vllm-modal-chat-production.up.railway.app](https://vllm-modal-chat-production.up.railway.app/docs), tested end to end on a real GPU
 - [ ] **Phase 5:** the web interface
 
 ## Features
@@ -276,12 +277,12 @@ The API server runs on [Railway](https://railway.com), built from the Dockerfile
 1. **New Project → Deploy from GitHub repo**, and pick this repository. Railway builds the Dockerfile and tells the server its port through `PORT`.
 2. In the service's **Settings**:
    - **Healthcheck path:** `/healthz`.
-   - **Draining time** (between the stop signal and the kill): **30 s**. Railway's default is 0 s, which would kill the server before it can stop the visitors' GPUs on a redeploy.
+   - **Draining time** (between the stop signal and the kill): **30 s**, set as the variable `RAILWAY_DEPLOYMENT_DRAINING_SECONDS=30` in the **Variables** tab. Railway's default is 0 s, which would kill the server before it can stop the visitors' GPUs on a redeploy.
    - **Serverless (app sleeping): off.** Sessions live in the server's memory, so it must not be put to sleep.
    - **Restart policy:** On Failure (the default).
 3. **Networking → Generate Domain** gives the public HTTPS address.
 
-No environment variables are needed: the defaults are the production values, and the server holds no secrets of its own. Every push to `main` redeploys it. To check a deployment end to end on a real GPU:
+That draining variable is the only one needed: the server's own defaults are the production values, and it holds no secrets. Every push to `main` redeploys it. To check a deployment end to end on a real GPU:
 
 ```bash
 python -m scripts.api_test --url https://<your-app>.up.railway.app --use-modal-profile
