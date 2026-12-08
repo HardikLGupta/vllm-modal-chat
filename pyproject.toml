@@ -1,0 +1,39 @@
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "vllm-modal-chat"
+version = "0.1.0"
+description = "An e-commerce chat assistant served with vLLM on the visitor's own Modal GPU"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "modal==1.7.0",
+    "httpx==0.29.0",
+    "openai==3.65.0",
+    "fastapi==0.165.2",
+    "uvicorn==0.56.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8",
+    "ruff>=0.8",
+]
+
+[tool.setuptools]
+packages = ["inference", "shop", "shop.data", "api"]
+
+[tool.setuptools.package-data]
+"shop.data" = ["*.json"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "SIM"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
