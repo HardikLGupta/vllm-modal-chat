@@ -1,0 +1,12 @@
+{
+  "ORD-1001": {"status": "shipped", "items": ["Boltz Wireless Earbuds"], "carrier": "BlueDart", "ordered_on": "4 December 2026", "expected_delivery": "9 December 2026"},
+  "ORD-1002": {"status": "delivered", "items": ["QuickBlend 600W Blender"], "carrier": "Delhivery", "ordered_on": "26 November 2026", "delivered_on": "1 December 2026"},
+  "ORD-1003": {"status": "processing", "items": ["Chefora Air Fryer 4L", "Brewster Electric Kettle 1.5L"], "ordered_on": "6 December 2026", "expected_dispatch": "8 December 2026"},
+  "ORD-1004": {"status": "out for delivery", "items": ["Flexcore Yoga Mat"], "carrier": "Ekart", "ordered_on": "3 December 2026", "expected_delivery": "7 December 2026"},
+  "ORD-1005": {"status": "delayed", "items": ["Keyra 27-inch Monitor"], "carrier": "BlueDart", "ordered_on": "28 November 2026", "expected_delivery": "11 December 2026", "note": "held at the courier's hub because of bad weather"},
+  "ORD-1006": {"status": "cancelled", "items": ["Pixwell Fitness Band"], "ordered_on": "30 November 2026", "cancelled_on": "1 December 2026", "refund": "Rs 1799 refunded to the original payment method on 3 December 2026"},
+  "ORD-1007": {"status": "returned", "items": ["Stridex Court Sneakers"], "ordered_on": "15 November 2026", "returned_on": "25 November 2026", "refund": "Rs 3299 refunded on 28 November 2026"},
+  "ORD-1008": {"status": "delivered", "items": ["Inkwell Backpack 25L", "Inkwell Gel Pen Pack"], "carrier": "Delhivery", "ordered_on": "20 November 2026", "delivered_on": "24 November 2026"},
+  "ORD-1009": {"status": "shipped", "items": ["Peakline Hiking Boots"], "carrier": "Ekart", "ordered_on": "5 December 2026", "expected_delivery": "10 December 2026"},
+  "ORD-1010": {"status": "return requested", "items": ["QuickBlend Hand Blender"], "ordered_on": "18 November 2026", "delivered_on": "22 November 2026", "note": "pickup for the return is scheduled for 9 December 2026"}
+}

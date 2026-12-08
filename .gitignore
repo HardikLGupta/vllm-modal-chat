@@ -221,3 +221,21 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# --- vllm-modal-chat ---
+# Smoke test reports and vLLM logs (may contain URLs of stopped servers; never tokens)
+.smoke/
+# Node / website build (phase 5)
+node_modules/
+web/dist/
+# macOS
+.DS_Store
+# Local secrets of any kind
+.env.*
+!.env.example
+*.pem
+.modal.toml
+# Kept local, not published
+CLAUDE.md
+docs/project_understanding.md
+docs/PLAN.md
